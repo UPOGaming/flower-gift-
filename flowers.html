@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You 🌻</title>
+    <style>
+        /* --- General Setup --- */
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(180deg, #A1C4FD 0%, #C2E9FB 100%);
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- The Sun --- */
+        .sun {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            width: 80px;
+            height: 80px;
+            background: #FFD93D;
+            border-radius: 50%;
+            box-shadow: 0 0 40px rgba(255, 217, 61, 0.6), 0 0 0 15px rgba(255, 217, 61, 0.1);
+            animation: sunPulse 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes sunPulse {
+            from { transform: scale(1); box-shadow: 0 0 40px rgba(255, 217, 61, 0.6); }
+            to { transform: scale(1.1); box-shadow: 0 0 60px rgba(255, 217, 61, 0.8); }
+        }
+
+        /* --- The Grass --- */
+        .grass {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 120px;
+            background: linear-gradient(to top, #4CA771, #87D4A6);
+            border-radius: 50% 50% 0 0 / 20px 20px 0 0;
+            z-index: 1;
+        }
+
+        /* --- The Garden Container --- */
+        .garden {
+            position: absolute;
+            bottom: 90px;
+            display: flex;
+            justify-content: center;
+            gap: 40px; /* Space between flowers */
+            z-index: 2;
+            align-items: flex-end;
+        }
+
+        /* --- Refined Flower Structure --- */
+        .flower-wrapper {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            /* The Sway Animation */
+            transform-origin: bottom center;
+            animation: sway 3s ease-in-out infinite alternate;
+        }
+
+        /* Stagger the sway so they don't move in perfect unison */
+        .flower-wrapper:nth-child(1) { animation-delay: 0s; }
+        .flower-wrapper:nth-child(2) { animation-delay: 1.5s; }
+        .flower-wrapper:nth-child(3) { animation-delay: 0.8s; }
+
+        .stem {
+            width: 8px;
+            background: linear-gradient(to right, #5CB67C, #4CA771);
+            border-radius: 4px;
+            transform-origin: bottom center;
+            transform: scaleY(0); /* Start invisible */
+        }
+
+        /* The Flower Head (The pink part) */
+        .flower-head {
+            position: absolute;
+            top: -50px; /* Sit on top of stem */
+            width: 60px;
+            height: 60px;
+            transform: scale(0); /* Start invisible */
+            z-index: 10;
+        }
+
+        /* Creating nice petals using box-shadows on a single element implies blockiness.
+           Let's use individual petal divs for smooth rounding. */
+        .petal {
+            position: absolute;
+            background: #FF9AA2;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            box-shadow: inset -2px -2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* Positioning 5 petals in a circle */
+        .petal:nth-child(1) { top: 0; left: 15px; }
+        .petal:nth-child(2) { top: 12px; left: 30px; }
+        .petal:nth-child(3) { top: 30px; left: 22px; }
+        .petal:nth-child(4) { top: 30px; left: 8px; }
+        .petal:nth-child(5) { top: 12px; left: 0; }
+
+        .center {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 30px;
+            height: 30px;
+            background: #FFD93D;
+            border-radius: 50%;
+            z-index: 11;
+            box-shadow: inset -2px -2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Leaves */
+        .leaf {
+            position: absolute;
+            width: 25px;
+            height: 12px;
+            background: #5CB67C;
+            border-radius: 0 12px 0 12px;
+            transform: scale(0);
+        }
+        .leaf.left { left: -20px; bottom: 30px; transform-origin: right center;}
+        .leaf.right { right: -20px; bottom: 50px; transform: scaleX(-1) scale(0); transform-origin: left center;}
+
+
+        /* --- Smooth Animations with Cubic Bezier (The Bounce) --- */
+        
+        /* 1. Stem Grows */
+        .flower-wrapper:nth-child(1) .stem { height: 140px; animation: growStem 1s cubic-bezier(0.4, 0, 0.2, 1) forwards 0.5s; }
+        .flower-wrapper:nth-child(2) .stem { height: 180px; animation: growStem 1s cubic-bezier(0.4, 0, 0.2, 1) forwards 1.0s; }
+        .flower-wrapper:nth-child(3) .stem { height: 150px; animation: growStem 1s cubic-bezier(0.4, 0, 0.2, 1) forwards 1.5s; }
+
+        /* 2. Head Blooms (Elastic Bounce) */
+        .flower-wrapper:nth-child(1) .flower-head { animation: bloom 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards 1.3s; }
+        .flower-wrapper:nth-child(2) .flower-head { animation: bloom 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards 1.8s; }
+        .flower-wrapper:nth-child(3) .flower-head { animation: bloom 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards 2.3s; }
+
+        /* 3. Leaves Pop */
+        .flower-wrapper:nth-child(1) .leaf { animation: popLeaf 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards 1.2s; }
+        .flower-wrapper:nth-child(2) .leaf { animation: popLeaf 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards 1.7s; }
+        .flower-wrapper:nth-child(3) .leaf { animation: popLeaf 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards 2.2s; }
+
+        @keyframes growStem {
+            0% { transform: scaleY(0); }
+            100% { transform: scaleY(1); }
+        }
+
+        @keyframes bloom {
+            0% { transform: scale(0) rotate(-10deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        @keyframes popLeaf {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); } /* Note: We handle flip in class logic */
+        }
+
+        @keyframes sway {
+            0% { transform: rotate(-2deg); }
+            100% { transform: rotate(2deg); }
+        }
+
+
+        /* --- UI Elements --- */
+        .content {
+            position: absolute;
+            top: 15%;
+            text-align: center;
+            z-index: 10;
+            width: 100%;
+        }
+
+        h1 {
+            color: #FFF;
+            font-size: 1.8rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: textFadeIn 1s ease-out 3s forwards;
+        }
+
+        button {
+            padding: 14px 30px;
+            background: #fff;
+            color: #FF69B4;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: textFadeIn 1s ease-out 3.5s forwards;
+        }
+
+        button:hover {
+            transform: scale(1.05) translateY(0);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        @keyframes textFadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Letter Overlay --- */
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            animation: fadeInOverlay 0.3s ease;
+        }
+
+        @keyframes fadeInOverlay {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .letter-card {
+            background: white;
+            padding: 25px;
+            border-radius: 25px;
+            width: 85%;
+            max-width: 350px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            position: relative;
+            transform: scale(0.8);
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popIn {
+            to { transform: scale(1); }
+        }
+
+        .letter-card h2 {
+            color: #FF69B4;
+            margin-top: 0;
+            font-size: 1.5rem;
+        }
+
+        .sticker {
+            width: 100%;
+            height: 180px;
+            margin: 15px 0;
+            border-radius: 15px;
+            /* Placeholder for the shark image */
+            background-image: url('https://media1.tenor.com/m/5Gj3w-oJt2AAAAAd/cute-shark-cat.gif'); 
+            background-size: cover;
+            background-position: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .message-body {
+            font-size: 0.95rem;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            text-align: left;
+            background: #FFF5F8;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .close-btn {
+            background: #87CEEB;
+            color: white;
+            font-size: 0.9rem;
+            padding: 10px 25px;
+            box-shadow: none;
+            opacity: 1; /* Reset opacity for modal button */
+            transform: none; /* Reset transform for modal button */
+            animation: none;
+        }
+        
+        .close-btn:hover {
+            background: #7ec0dc;
+            transform: scale(1.05);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="sun"></div>
+
+    <div class="garden">
+        <div class="flower-wrapper">
+            <div class="flower-head">
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="center"></div>
+            </div>
+            <div class="stem">
+                <div class="leaf left"></div>
+            </div>
+        </div>
+
+        <div class="flower-wrapper">
+            <div class="flower-head">
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="center"></div>
+            </div>
+            <div class="stem">
+                <div class="leaf right"></div>
+                <div class="leaf left" style="bottom: 60px;"></div>
+            </div>
+        </div>
+
+        <div class="flower-wrapper">
+            <div class="flower-head">
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="petal"></div>
+                <div class="center"></div>
+            </div>
+            <div class="stem">
+                <div class="leaf right"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="grass"></div>
+
+    <div class="content">
+        <h1>So many flowers but my favorite one is you hehe 🌻</h1>
+        <button onclick="openLetter()">Open Special Letter 💌</button>
+    </div>
+
+    <div class="overlay" id="letterOverlay">
+        <div class="letter-card">
+            <h2>Letter For You</h2>
+            <div class="sticker"></div> 
+            
+            <p class="message-body">
+                <b>Hi Dearest,</b><br><br>
+                Like these beautiful flowers that bloom with time and care, our connection grows more beautiful each day.<br><br>
+                You bring color to my world just like these vibrant petals bring life to the garden. 🌸<br><br>
+            </p>
+            <button class="close-btn" onclick="closeLetter()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        function openLetter() {
+            document.getElementById('letterOverlay').style.display = 'flex';
+        }
+
+        function closeLetter() {
+            document.getElementById('letterOverlay').style.display = 'none';
+        }
+    </script>
+
+</body>
+</html>
